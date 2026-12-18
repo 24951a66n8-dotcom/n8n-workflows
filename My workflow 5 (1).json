@@ -1,0 +1,584 @@
+{
+  "name": "My workflow 5",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Prompt Engineering Evaluation",
+        "formDescription": "Compare Plain, Role-Based and Step-by-Step Prompting",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "PROBLEM_ID",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "WORD PROBLEM",
+              "fieldType": "textarea"
+            },
+            {
+              "fieldLabel": "CORRECT ANSWER",
+              "fieldType": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1153b157-cc31-451e-ba5e-789e95216a45",
+      "name": "On form submission",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "14cc3ca6-eac1-4758-9c66-c92fa857dc60"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Solve the following mathematics word problem and give the final answer.\n\nQuestion: \n{{ $('On form submission').first().json['WORD PROBLEM'] }}\n",
+        "messages": {
+          "messageValues": []
+        },
+        "batching": {}
+      },
+      "id": "b62c914c-e3a2-4f06-8ce5-4df683d94000",
+      "name": "Plain Prompt",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.8-flash",
+        "options": {}
+      },
+      "id": "139940ac-b306-4aab-808d-688586ecb8f0",
+      "name": "Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        656,
+        112
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c37dba66-da05-4c0f-b871-fde9bb381677",
+              "name": "plain_answer",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "831098b8-e014-4cf3-860f-cf1bafca7a90",
+      "name": "Edit Fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        496,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=\nYou are an expert mathematics teacher who\nspecializes in teaching school students.\n\nYour task is to solve the given word problem\naccurately.\n\nQuestion:\n{{ $('On form submission').first().json['WORD PROBLEM'] }}\n\n\nExplain the mathematical operation and provide\nthe final answer with its unit.\n",
+        "messages": {
+          "messageValues": []
+        },
+        "batching": {}
+      },
+      "id": "a27662dc-9b3f-45f1-b4eb-a2539267ae7d",
+      "name": "Role-Based Prompt",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        208,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.8-flash",
+        "options": {}
+      },
+      "id": "b7dea31d-9b77-4c89-91a8-3e7ab34018dd",
+      "name": "Gemini Chat Model1",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        672,
+        432
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cf4a712e-f1d4-4882-b44d-169d0445933d",
+              "name": "role_answer",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "3ccff37c-3236-4a98-80dc-f720532b76f2",
+      "name": "Edit Fields1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        640,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=\nSolve the following mathematics word problem\nusing clear step-by-step reasoning.\n\nQuestion: \n{{ $('On form submission').first().json['WORD PROBLEM'] }}\n\nFollow these steps:\n1. Identify the given values.\n2. Understand what the question asks.\n3. Select the correct mathematical operation.\n4. Show the calculation.\n5. Provide the final answer with its unit.\n\nKeep the explanation simple and accurate.\n",
+        "messages": {
+          "messageValues": [
+            {
+              "type": "AIMessagePromptTemplate",
+              "message": "=Solve the following mathematical word problem.  1. Identify the given values. 2. Identify what needs to be calculated. 3. Show the formula. 4. Show the calculation. 5. Verify the answer.  Question: {{ $('On form submission').first().json.QUESTION }}  FINAL ANSWER: [answer]"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "id": "99987b0c-679a-40a8-a130-ceb4788e2254",
+      "name": "Step-by-Step Prompt",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        224,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.8-flash",
+        "options": {}
+      },
+      "id": "2240f2d9-c2fc-432c-b16c-dfcb82cab988",
+      "name": "Gemini Chat Model2",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        672,
+        880
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3c0ccd8a-8114-4130-bf0a-c6c6aa7e0f3e",
+              "name": "cot_answer",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "1d50de24-8331-478e-bd45-b39d9c866b76",
+      "name": "Edit Fields2",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        576,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "numberInputs": 3,
+        "options": {}
+      },
+      "id": "093d2566-fc3a-4275-912f-e6e67d7a9f88",
+      "name": "Merge",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.3,
+      "position": [
+        784,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst items = $input.all();\nconst form = $('On form submission').first().json;\n\nconst correctAnswer = Number(form['CORRECT ANSWER']);\n\nfunction extractAnswer(text) {\n  const str = String(text || '');\n\n  const match = str.match(\n    /(?:answer)\\s*[:*]*\\s*(-?\\d+(?:\\.\\d+)?)/i\n  );\n\n  if (match) return Number(match[1]);\n\n  const numbers = str.match(/-?\\d+(?:\\.\\d+)?/g);\n\n  return numbers ? Number(numbers[numbers.length - 1]) : null;\n}\n\nreturn items.map(item => {\n  const data = item.json;\n\n  const plain = extractAnswer(data.plain_answer);\n  const role = extractAnswer(data.role_answer);\n  const cot = extractAnswer(data.cot_answer);\n\n  const check = answer =>\n    answer !== null &&\n    Number.isFinite(correctAnswer) &&\n    answer === correctAnswer;\n\n  return {\n    json: {\n      PROBLEM_ID: form['PROBLEM_ID'],\n      question: form['WORD PROBLEM'],\n      correct_answer: correctAnswer,\n\n      plain_answer: plain,\n      role_answer: role,\n      cot_answer: cot,\n\n      plain_correct: check(plain),\n      role_correct: check(role),\n      cot_correct: check(cot),\n\n      plain_score: check(plain) ? 1 : 0,\n      role_score: check(role) ? 1 : 0,\n      cot_score: check(cot) ? 1 : 0\n    }\n  };\n});\n"
+      },
+      "id": "375996ce-be48-4cd6-b515-2e4a15d6a717",
+      "name": "Code in JavaScript",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        976,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1X4_KTm6R4_52OcOB7pbbGJDgi3bQfV6XwxCh2cgEcqE",
+          "mode": "list",
+          "cachedResultName": "Prompt Engineering Accuracy Comparison",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1X4_KTm6R4_52OcOB7pbbGJDgi3bQfV6XwxCh2cgEcqE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1X4_KTm6R4_52OcOB7pbbGJDgi3bQfV6XwxCh2cgEcqE/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "PROBLEM_ID": "={{ $json.PROBLEM_ID }}",
+            "QUESTION": "={{ $json.question }}",
+            "CORRECT_ANSWER": "={{ $json.correct_answer }}",
+            "PLAIN_ANSWER": "={{ $json.plain_answer }}",
+            "ROLE_ANSWER": "={{ $json.role_answer }}",
+            "COT_ANSWER": "={{ $json.cot_answer }}",
+            "PLAIN_CORRECT": "={{ $json.plain_correct }}",
+            "ROLE_CORRECT": "={{ $json.role_correct }}",
+            "COT_CORRECT": "={{ $json.cot_correct }}",
+            "ROLE_SCORE": "={{ $json.role_score }}",
+            "PLAIN_SCORE": "={{ $json.plain_score }}",
+            "COT_SCORE": "={{ $json.cot_score }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "PROBLEM_ID",
+              "displayName": "PROBLEM_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "QUESTION",
+              "displayName": "QUESTION",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "CORRECT_ANSWER",
+              "displayName": "CORRECT_ANSWER",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "PLAIN_ANSWER",
+              "displayName": "PLAIN_ANSWER",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ROLE_ANSWER",
+              "displayName": "ROLE_ANSWER",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "COT_ANSWER",
+              "displayName": "COT_ANSWER",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "PLAIN_CORRECT",
+              "displayName": "PLAIN_CORRECT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ROLE_CORRECT",
+              "displayName": "ROLE_CORRECT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "COT_CORRECT",
+              "displayName": "COT_CORRECT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "PLAIN_SCORE",
+              "displayName": "PLAIN_SCORE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ROLE_SCORE",
+              "displayName": "ROLE_SCORE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "COT_SCORE",
+              "displayName": "COT_SCORE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1200,
+        -160
+      ],
+      "id": "70c6e982-32ec-4ef0-856b-dea15b804ce0",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "L1A3REYmBgsSv3IX",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Plain Prompt",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Role-Based Prompt",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Step-by-Step Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plain Prompt": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Plain Prompt",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Role-Based Prompt": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Role-Based Prompt",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Step-by-Step Prompt": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Step-by-Step Prompt",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields2": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "ed0f61b2-ba68-40c0-bbfc-ac679f2cd4ca",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7938980423fc16ab353d37ba4c1ff992415c503b78234271135002d37a95dc10"
+  },
+  "nodeGroups": [],
+  "id": "0sqdxOVBiSrxJu0z",
+  "tags": []
+}
